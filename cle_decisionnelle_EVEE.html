@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clé Décisionnelle EVEE</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #1a3a2a;
+    --moss: #2d5a3d;
+    --fern: #4a7c59;
+    --sage: #7aad8a;
+    --mint: #b8d4bc;
+    --cream: #f5f0e8;
+    --parchment: #ede5d0;
+    --bark: #6b4f3a;
+    --rust: #c0542a;
+    --gold: #d4a843;
+    --danger: #b83232;
+    --warn: #d4822a;
+    --safe: #3a7a4a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--forest);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(74,124,89,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(45,90,61,0.2) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 80%, rgba(26,58,42,0.3) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Leaf decoration SVGs */
+  .leaf-decor {
+    position: fixed;
+    opacity: 0.06;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .leaf-decor.tl { top: -60px; left: -60px; width: 300px; transform: rotate(-20deg); }
+  .leaf-decor.br { bottom: -80px; right: -40px; width: 350px; transform: rotate(160deg); }
+
+  .app-container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: rgba(212,168,67,0.15);
+    border: 1px solid rgba(212,168,67,0.4);
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--mint);
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+
+  h1 span { color: var(--gold); }
+
+  .header-sub {
+    font-size: 15px;
+    color: var(--sage);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.6;
+    max-width: 560px;
+    margin: 14px auto 0;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    margin-bottom: 36px;
+    animation: fadeIn 0.6s 0.3s both;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 8px;
+  }
+
+  .progress-track {
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--fern), var(--gold));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  /* Step sections */
+  .step {
+    display: none;
+    animation: slideIn 0.5s cubic-bezier(0.4,0,0.2,1) both;
+  }
+  .step.active { display: block; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .section-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 700;
+    color: rgba(212,168,67,0.3);
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: -4px;
+  }
+
+  .section-info h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--mint);
+    margin-bottom: 4px;
+  }
+
+  .section-info p {
+    font-size: 14px;
+    color: var(--sage);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  /* Question card */
+  .question-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(184,212,188,0.12);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin-bottom: 16px;
+    transition: border-color 0.3s;
+  }
+  .question-card:hover { border-color: rgba(184,212,188,0.22); }
+
+  .question-label {
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+    font-weight: 600;
+    font-style: normal;
+  }
+
+  .question-text {
+    font-size: 16px;
+    color: var(--cream);
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+
+  /* Radio options */
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    padding: 12px 16px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.07);
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.02);
+  }
+
+  .option-label:hover {
+    background: rgba(122,173,138,0.1);
+    border-color: rgba(122,173,138,0.3);
+  }
+
+  .option-label input[type="radio"] { display: none; }
+
+  .option-label.selected {
+    background: rgba(74,124,89,0.2);
+    border-color: var(--fern);
+  }
+
+  .radio-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid rgba(122,173,138,0.5);
+    flex-shrink: 0;
+    margin-top: 1px;
+    position: relative;
+    transition: all 0.2s;
+  }
+
+  .option-label.selected .radio-dot {
+    border-color: var(--sage);
+    background: var(--fern);
+  }
+
+  .option-label.selected .radio-dot::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--cream);
+  }
+
+  .option-text {
+    font-size: 14.5px;
+    color: rgba(245,240,232,0.85);
+    line-height: 1.4;
+  }
+
+  .option-pts {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--gold);
+    opacity: 0.7;
+    white-space: nowrap;
+    padding-left: 8px;
+  }
+
+  /* Species cards (Part 1) */
+  .species-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  @media (max-width: 600px) {
+    .species-grid { grid-template-columns: 1fr; }
+  }
+
+  .species-card {
+    cursor: pointer;
+    border: 2px solid rgba(184,212,188,0.1);
+    border-radius: 10px;
+    padding: 20px;
+    background: rgba(255,255,255,0.03);
+    transition: all 0.25s;
+    text-align: center;
+  }
+
+  .species-card:hover {
+    border-color: rgba(122,173,138,0.4);
+    background: rgba(74,124,89,0.1);
+    transform: translateY(-2px);
+  }
+
+  .species-card.selected {
+    border-color: var(--gold);
+    background: rgba(212,168,67,0.08);
+  }
+
+  .species-icon { font-size: 36px; margin-bottom: 8px; }
+  .species-name { font-family: 'Playfair Display', serif; font-size: 15px; color: var(--mint); font-weight: 700; margin-bottom: 4px; }
+  .species-latin { font-style: italic; font-size: 12px; color: var(--sage); }
+  .species-score { font-size: 11px; color: var(--gold); margin-top: 8px; letter-spacing: 1px; }
+
+  /* Special questions */
+  .special-question {
+    background: rgba(192,84,42,0.08);
+    border: 1px solid rgba(192,84,42,0.25);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+
+  .special-question .question-label { color: var(--rust); }
+
+  /* Navigation */
+  .nav-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+    justify-content: space-between;
+  }
+
+  .btn {
+    font-family: 'Source Serif 4', serif;
+    font-size: 14px;
+    letter-spacing: 1px;
+    padding: 13px 28px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+  }
+
+  .btn-back {
+    background: transparent;
+    border: 1px solid rgba(122,173,138,0.3);
+    color: var(--sage);
+  }
+  .btn-back:hover { border-color: var(--sage); background: rgba(122,173,138,0.08); }
+
+  .btn-next {
+    background: var(--fern);
+    color: var(--cream);
+    margin-left: auto;
+  }
+  .btn-next:hover { background: var(--moss); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+  .btn-next:disabled { opacity: 0.3; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .btn-restart {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+  }
+  .btn-restart:hover { background: rgba(212,168,67,0.1); }
+
+  /* Score display */
+  .score-summary {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(184,212,188,0.15);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .score-item {
+    text-align: center;
+    flex: 1;
+    min-width: 120px;
+  }
+
+  .score-item .val {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .score-item .lbl {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-top: 4px;
+  }
+
+  /* Result card */
+  .result-card {
+    border-radius: 12px;
+    padding: 36px;
+    margin-bottom: 24px;
+    animation: slideIn 0.6s both;
+  }
+
+  .result-zp1 { background: linear-gradient(135deg, rgba(192,84,42,0.15), rgba(192,84,42,0.05)); border: 2px solid rgba(192,84,42,0.4); }
+  .result-zp2 { background: linear-gradient(135deg, rgba(212,130,42,0.15), rgba(212,130,42,0.05)); border: 2px solid rgba(212,130,42,0.4); }
+  .result-zp3 { background: linear-gradient(135deg, rgba(58,122,74,0.15), rgba(58,122,74,0.05)); border: 2px solid rgba(58,122,74,0.4); }
+  .result-zp4 { background: linear-gradient(135deg, rgba(58,90,170,0.15), rgba(58,90,170,0.05)); border: 2px solid rgba(58,90,170,0.3); }
+  .result-skip { background: linear-gradient(135deg, rgba(74,124,89,0.15), rgba(74,124,89,0.05)); border: 2px solid rgba(74,124,89,0.3); }
+
+  .result-zone-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+  .result-zp1 .result-zone-tag { background: rgba(192,84,42,0.25); color: #e87a55; }
+  .result-zp2 .result-zone-tag { background: rgba(212,130,42,0.25); color: #e8a055; }
+  .result-zp3 .result-zone-tag { background: rgba(58,122,74,0.25); color: #72c482; }
+  .result-zp4 .result-zone-tag { background: rgba(58,90,170,0.25); color: #8aabee; }
+  .result-skip .result-zone-tag { background: rgba(74,124,89,0.25); color: var(--sage); }
+
+  .result-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--mint);
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+
+  .result-card p {
+    font-size: 15px;
+    color: rgba(245,240,232,0.85);
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+
+  .result-card ul {
+    padding-left: 20px;
+    margin-bottom: 12px;
+  }
+
+  .result-card ul li {
+    font-size: 14px;
+    color: rgba(245,240,232,0.8);
+    line-height: 1.6;
+    margin-bottom: 6px;
+  }
+
+  .disclaimer {
+    background: rgba(212,168,67,0.07);
+    border-left: 3px solid var(--gold);
+    padding: 14px 18px;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: rgba(212,168,67,0.9);
+    font-style: italic;
+    line-height: 1.6;
+    margin-top: 16px;
+  }
+
+  /* Score matrix chart */
+  .chart-container {
+    margin: 20px 0;
+    position: relative;
+  }
+
+  canvas { max-width: 100%; }
+
+  /* Info box */
+  .info-box {
+    background: rgba(122,173,138,0.07);
+    border: 1px solid rgba(122,173,138,0.2);
+    border-radius: 6px;
+    padding: 14px 18px;
+    font-size: 13.5px;
+    color: var(--sage);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  .divider {
+    border: none;
+    height: 1px;
+    background: rgba(184,212,188,0.08);
+    margin: 28px 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- Leaf decorations -->
+<svg class="leaf-decor tl" viewBox="0 0 200 200" fill="white" xmlns="http://www.w3.org/2000/svg">
+  <path d="M10 190 C10 190 80 150 120 80 C160 10 190 10 190 10 C190 10 190 40 150 80 C110 120 80 190 10 190Z"/>
+  <line x1="10" y1="190" x2="150" y2="50" stroke="white" stroke-width="2"/>
+  <line x1="60" y1="160" x2="130" y2="80" stroke="white" stroke-width="1" opacity="0.5"/>
+  <line x1="100" y1="130" x2="155" y2="65" stroke="white" stroke-width="1" opacity="0.5"/>
+</svg>
+<svg class="leaf-decor br" viewBox="0 0 200 200" fill="white" xmlns="http://www.w3.org/2000/svg">
+  <path d="M10 190 C10 190 80 150 120 80 C160 10 190 10 190 10 C190 10 190 40 150 80 C110 120 80 190 10 190Z"/>
+  <line x1="10" y1="190" x2="150" y2="50" stroke="white" stroke-width="2"/>
+</svg>
+
+<div class="app-container">
+
+  <header>
+    <div class="header-badge">Outil interactif — Nature-Action Québec</div>
+    <h1>Clé Décisionnelle<br><span>EVEE</span></h1>
+    <p class="header-sub">Espèces Végétales Exotiques Envahissantes — Priorités d'intervention pour vos espaces verts et milieux naturels</p>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progressLabel">Étape 1 de 3</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <!-- STEP 1: Species selection -->
+  <div class="step active" id="step1">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-info">
+        <h2>Quelle est l'espèce ciblée?</h2>
+        <p>Sélectionnez l'EVEE que vous avez observée sur votre site. Un score d'agressivité lui sera automatiquement attribué.</p>
+      </div>
+    </div>
+
+    <div class="info-box">
+      Chaque espèce possède une pondération pré-établie selon 6 critères biologiques : mode de propagation, capacité de dispersion, viabilité des semences, reproduction végétative, risque de propagation au contrôle, et production de composés allélopathiques.
+    </div>
+
+    <div class="species-grid" id="speciesGrid">
+      <div class="species-card" onclick="selectSpecies('renouee', 36, this)">
+        <div class="species-icon">🌿</div>
+        <div class="species-name">Renouée du Japon</div>
+        <div class="species-latin">Reynoutria japonica</div>
+        <div class="species-score">Score d'agressivité : 36 / 40</div>
+      </div>
+      <div class="species-card" onclick="selectSpecies('phragmite', 39, this)">
+        <div class="species-icon">🌾</div>
+        <div class="species-name">Phragmite commun</div>
+        <div class="species-latin">Phragmites australis</div>
+        <div class="species-score">Score d'agressivité : 39 / 40</div>
+      </div>
+      <div class="species-card" onclick="selectSpecies('nerprun', 27, this)">
+        <div class="species-icon">🌳</div>
+        <div class="species-name">Nerpruns</div>
+        <div class="species-latin">Rhamnus cathartica / Frangula alnus</div>
+        <div class="species-score">Score d'agressivité : 27 / 40</div>
+      </div>
+      <div class="species-card" onclick="selectSpecies('berce', 26, this)">
+        <div class="species-icon">🌼</div>
+        <div class="species-name">Berce du Caucase</div>
+        <div class="species-latin">Heracleum mantegazzianum</div>
+        <div class="species-score">Score d'agressivité : 26 / 40</div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <div></div>
+      <button class="btn btn-next" id="nextBtn1" onclick="goToStep(2)" disabled>Continuer →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Nuisance assessment -->
+  <div class="step" id="step2">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-info">
+        <h2>La colonie représente-t-elle une nuisance?</h2>
+        <p>Évaluez la menace environnementale, économique et sociale de la colonie identifiée.</p>
+      </div>
+    </div>
+
+    <!-- Q1: Type of milieu -->
+    <div class="question-card">
+      <div class="question-label">Question 1 / 6</div>
+      <div class="question-text">Dans quel type de milieu se situe la colonie?</div>
+      <div class="options-grid" id="q1-opts">
+        <label class="option-label" onclick="selectOption('q1', 15, this)">
+          <input type="radio" name="q1"><div class="radio-dot"></div>
+          <div class="option-text">Milieu riverain (rive d'un cours d'eau, berge)</div>
+          <div class="option-pts">15 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q1', 10, this)">
+          <input type="radio" name="q1"><div class="radio-dot"></div>
+          <div class="option-text">Milieu terrestre (espaces verts, boisé, friche)</div>
+          <div class="option-pts">10 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q1', 5, this)">
+          <input type="radio" name="q1"><div class="radio-dot"></div>
+          <div class="option-text">Milieu humide (marais, tourbière, marécage)</div>
+          <div class="option-pts">5 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q1', 0, this)">
+          <input type="radio" name="q1"><div class="radio-dot"></div>
+          <div class="option-text">Milieu aquatique</div>
+          <div class="option-pts">0 pt</div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Q2: Quality of milieu -->
+    <div class="question-card">
+      <div class="question-label">Question 2 / 6</div>
+      <div class="question-text">Quelle est la qualité écologique du milieu autour de la colonie?</div>
+      <div class="options-grid" id="q2-opts">
+        <label class="option-label" onclick="selectOption('q2', 15, this)">
+          <input type="radio" name="q2"><div class="radio-dot"></div>
+          <div class="option-text">Excellente — milieu representatif, grande diversité, espèces à statut ou écosystèmes exceptionnels</div>
+          <div class="option-pts">15 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q2', 10, this)">
+          <input type="radio" name="q2"><div class="radio-dot"></div>
+          <div class="option-text">Bonne — diversité végétale et faunique présente</div>
+          <div class="option-pts">10 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q2', 5, this)">
+          <input type="radio" name="q2"><div class="radio-dot"></div>
+          <div class="option-text">Mauvaise — peu de diversité, perturbations anthropiques majeures</div>
+          <div class="option-pts">5 pts</div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Q3: Distance protected area -->
+    <div class="question-card">
+      <div class="question-label">Question 3 / 6</div>
+      <div class="question-text">Quelle est la distance entre la colonie et l'aire protégée la plus proche?</div>
+      <div class="options-grid" id="q3-opts">
+        <label class="option-label" onclick="selectOption('q3', 10, this)">
+          <input type="radio" name="q3"><div class="radio-dot"></div>
+          <div class="option-text">Moins de 1 km</div>
+          <div class="option-pts">10 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q3', 10, this)">
+          <input type="radio" name="q3"><div class="radio-dot"></div>
+          <div class="option-text">Entre 1 et 25 km</div>
+          <div class="option-pts">10 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q3', 1, this)">
+          <input type="radio" name="q3"><div class="radio-dot"></div>
+          <div class="option-text">Plus de 25 km</div>
+          <div class="option-pts">1 pt</div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Q4: Propagation vector -->
+    <div class="question-card">
+      <div class="question-label">Question 4 / 6</div>
+      <div class="question-text">Y a-t-il un vecteur de propagation (cours d'eau, route, sentier) à proximité de la colonie?</div>
+      <div class="options-grid" id="q4-opts">
+        <label class="option-label" onclick="selectOption('q4', 10, this)">
+          <input type="radio" name="q4"><div class="radio-dot"></div>
+          <div class="option-text">La colonie se situe à moins de 10 m d'un vecteur</div>
+          <div class="option-pts">10 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q4', 5, this)">
+          <input type="radio" name="q4"><div class="radio-dot"></div>
+          <div class="option-text">Entre 10 et 50 m d'un vecteur</div>
+          <div class="option-pts">5 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q4', 3, this)">
+          <input type="radio" name="q4"><div class="radio-dot"></div>
+          <div class="option-text">Plus de 50 m d'un vecteur</div>
+          <div class="option-pts">3 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q4', 0, this)">
+          <input type="radio" name="q4"><div class="radio-dot"></div>
+          <div class="option-text">Pas de vecteur de propagation à moins de 100 m</div>
+          <div class="option-pts">0 pt</div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Q5: Socio-economic -->
+    <div class="question-card">
+      <div class="question-label">Question 5 / 6 — Critères socio-économiques (choisissez jusqu'à 3)</div>
+      <div class="question-text">Quels sont les impacts socio-économiques de la colonie? Sélectionnez les catégories applicables.</div>
+
+      <div style="margin-bottom:14px;">
+        <div style="font-size:13px;color:var(--gold);margin-bottom:8px;">🎯 Impact récréatif</div>
+        <div class="options-grid" id="q5a-opts">
+          <label class="option-label" onclick="selectOption('q5a', 10, this)">
+            <input type="radio" name="q5a"><div class="radio-dot"></div>
+            <div class="option-text">Nuisance sévère, empêche les activités récréatives</div>
+            <div class="option-pts">10 pts</div>
+          </label>
+          <label class="option-label" onclick="selectOption('q5a', 5, this)">
+            <input type="radio" name="q5a"><div class="radio-dot"></div>
+            <div class="option-text">Nuisance importante, mais n'empêche pas complètement les activités</div>
+            <div class="option-pts">5 pts</div>
+          </label>
+          <label class="option-label" onclick="selectOption('q5a', 0, this)">
+            <input type="radio" name="q5a"><div class="radio-dot"></div>
+            <div class="option-text">Pas d'impact récréatif</div>
+            <div class="option-pts">0 pt</div>
+          </label>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <div style="font-size:13px;color:var(--gold);margin-bottom:8px;">🏞 Impact esthétique</div>
+        <div class="options-grid" id="q5b-opts">
+          <label class="option-label" onclick="selectOption('q5b', 10, this)">
+            <input type="radio" name="q5b"><div class="radio-dot"></div>
+            <div class="option-text">Obstrue la vue des éléments paysagers d'intérêt</div>
+            <div class="option-pts">10 pts</div>
+          </label>
+          <label class="option-label" onclick="selectOption('q5b', 5, this)">
+            <input type="radio" name="q5b"><div class="radio-dot"></div>
+            <div class="option-text">Impact modéré sur les points de vue et l'esthétisme du site</div>
+            <div class="option-pts">5 pts</div>
+          </label>
+          <label class="option-label" onclick="selectOption('q5b', 0, this)">
+            <input type="radio" name="q5b"><div class="radio-dot"></div>
+            <div class="option-text">Pas d'impact esthétique</div>
+            <div class="option-pts">0 pt</div>
+          </label>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <div style="font-size:13px;color:var(--gold);margin-bottom:8px;">⚠️ Impact sur la sécurité</div>
+        <div class="options-grid" id="q5c-opts">
+          <label class="option-label" onclick="selectOption('q5c', 10, this)">
+            <input type="radio" name="q5c"><div class="radio-dot"></div>
+            <div class="option-text">Menace réelle pour la sécurité des usagers</div>
+            <div class="option-pts">10 pts</div>
+          </label>
+          <label class="option-label" onclick="selectOption('q5c', 5, this)">
+            <input type="radio" name="q5c"><div class="radio-dot"></div>
+            <div class="option-text">Peut représenter une menace potentielle</div>
+            <div class="option-pts">5 pts</div>
+          </label>
+          <label class="option-label" onclick="selectOption('q5c', 0, this)">
+            <input type="radio" name="q5c"><div class="radio-dot"></div>
+            <div class="option-text">Pas de menace pour la sécurité</div>
+            <div class="option-pts">0 pt</div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q6: Conditions spéciales -->
+    <div class="special-question">
+      <div class="question-label">⚡ Conditions spéciales — Priorité automatique</div>
+      <div class="question-text" style="margin-bottom:14px;">L'une de ces conditions s'applique-t-elle? (Si oui, passage automatique à la partie 3 quelle que soit votre note)</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:var(--cream);">
+          <input type="checkbox" id="chk_statut" style="accent-color:var(--rust);width:16px;height:16px;">
+          Présence d'une espèce à statut ou d'un habitat essentiel désigné à proximité
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:var(--cream);">
+          <input type="checkbox" id="chk_sante" style="accent-color:var(--rust);width:16px;height:16px;">
+          La colonie présente une menace pour la santé humaine
+        </label>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn btn-back" onclick="goToStep(1)">← Retour</button>
+      <button class="btn btn-next" id="nextBtn2" onclick="evaluateNuisance()" disabled>Évaluer la nuisance →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Feasibility -->
+  <div class="step" id="step3">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-info">
+        <h2>Faisabilité d'intervention</h2>
+        <p>Évaluez les contraintes logistiques, humaines et biologiques d'une intervention sur cette colonie.</p>
+      </div>
+    </div>
+
+    <!-- Q7: Colony size -->
+    <div class="question-card">
+      <div class="question-label">Question 7 / 8</div>
+      <div class="question-text">Quelle est la taille approximative de la colonie?</div>
+      <div class="options-grid" id="q7-opts">
+        <label class="option-label" onclick="selectOption('q7', 15, this)">
+          <input type="radio" name="q7"><div class="radio-dot"></div>
+          <div class="option-text">Plus de 300 m²</div>
+          <div class="option-pts">15 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q7', 12, this)">
+          <input type="radio" name="q7"><div class="radio-dot"></div>
+          <div class="option-text">Entre 200 et 300 m²</div>
+          <div class="option-pts">12 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q7', 10, this)">
+          <input type="radio" name="q7"><div class="radio-dot"></div>
+          <div class="option-text">Entre 100 et 200 m²</div>
+          <div class="option-pts">10 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q7', 5, this)">
+          <input type="radio" name="q7"><div class="radio-dot"></div>
+          <div class="option-text">Entre 40 et 100 m²</div>
+          <div class="option-pts">5 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q7', 3, this)">
+          <input type="radio" name="q7"><div class="radio-dot"></div>
+          <div class="option-text">Moins de 40 m² (quelques plants isolés)</div>
+          <div class="option-pts">3 pts</div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Q8: Density -->
+    <div class="question-card">
+      <div class="question-label">Question 7 bis / 8</div>
+      <div class="question-text">Quelle est la densité de l'EVEE dans la colonie?</div>
+      <div class="options-grid" id="q8-opts">
+        <label class="option-label" onclick="selectOption('q8', 15, this)">
+          <input type="radio" name="q8"><div class="radio-dot"></div>
+          <div class="option-text">Monospécifique — l'EVEE recouvre plus de 90 % de la surface</div>
+          <div class="option-pts">15 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q8', 12, this)">
+          <input type="radio" name="q8"><div class="radio-dot"></div>
+          <div class="option-text">Densité élevée — l'EVEE recouvre entre 50 et 90 %</div>
+          <div class="option-pts">12 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q8', 10, this)">
+          <input type="radio" name="q8"><div class="radio-dot"></div>
+          <div class="option-text">Densité moyenne — l'EVEE recouvre entre 20 et 50 %</div>
+          <div class="option-pts">10 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q8', 5, this)">
+          <input type="radio" name="q8"><div class="radio-dot"></div>
+          <div class="option-text">Densité faible — l'EVEE recouvre entre 5 et 20 %</div>
+          <div class="option-pts">5 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q8', 3, this)">
+          <input type="radio" name="q8"><div class="radio-dot"></div>
+          <div class="option-text">Seulement quelques individus — moins de 5 %</div>
+          <div class="option-pts">3 pts</div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Q9: Accessibility -->
+    <div class="question-card">
+      <div class="question-label">Question 8 / 8</div>
+      <div class="question-text">Comment est l'accessibilité de la colonie pour les équipes d'intervention?</div>
+      <div class="options-grid" id="q9-opts">
+        <label class="option-label" onclick="selectOption('q9', 5, this)">
+          <input type="radio" name="q9"><div class="radio-dot"></div>
+          <div class="option-text">Accès difficile — pas de sentier, plus de 30 min de marche, terrain accidenté ou barrière naturelle</div>
+          <div class="option-pts">5 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q9', 3, this)">
+          <input type="radio" name="q9"><div class="radio-dot"></div>
+          <div class="option-text">Accès moyen — accessible à pied en moins de 30 min, sans route ni sentier direct</div>
+          <div class="option-pts">3 pts</div>
+        </label>
+        <label class="option-label" onclick="selectOption('q9', 0, this)">
+          <input type="radio" name="q9"><div class="radio-dot"></div>
+          <div class="option-text">Accès facile — accès direct par route ou sentier existant</div>
+          <div class="option-pts">0 pt</div>
+        </label>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn btn-back" onclick="goToStep(2)">← Retour</button>
+      <button class="btn btn-next" id="nextBtn3" onclick="showResult()" disabled>Voir la recommandation →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Skip result (nuisance low) -->
+  <div class="step" id="stepSkip">
+    <div class="result-card result-skip">
+      <div class="result-zone-tag">⚡ Intervention non prioritaire</div>
+      <h3>La colonie ne représente pas une menace immédiate</h3>
+      <p>Selon votre évaluation, le score de nuisance de cette colonie est inférieur au seuil critique pour l'espèce sélectionnée. Une intervention urgente n'est pas nécessaire à ce stade.</p>
+      <p><strong>Actions recommandées :</strong></p>
+      <ul>
+        <li>Assurez un <strong>suivi annuel</strong> de la colonie pour détecter toute progression</li>
+        <li>Limitez les perturbations du sol à proximité pour réduire les risques d'expansion</li>
+        <li>Sensibilisez les usagers du site à reconnaître et signaler la présence d'EVEE</li>
+        <li>Documentez la cartographie de la colonie pour faciliter les suivis futurs</li>
+        <li>Consultez un expert si des changements significatifs sont observés</li>
+      </ul>
+      <div class="disclaimer">Note : Si une espèce à statut ou un habitat essentiel désigné est présent à proximité, ou si la colonie présente une menace pour la santé humaine, une évaluation professionnelle immédiate est recommandée.</div>
+    </div>
+    <div class="score-summary" id="skipScoreSummary"></div>
+    <div class="nav-row">
+      <button class="btn btn-restart" onclick="restart()">🔄 Recommencer l'évaluation</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: Final result -->
+  <div class="step" id="stepResult">
+    <div id="resultCard"></div>
+    <div class="score-summary" id="finalScoreSummary"></div>
+    <div class="disclaimer" style="margin-bottom:24px;">
+      📋 Ce résultat est une indication générale. La décision finale d'intervention doit toujours être validée par des professionnel(le)s. Consultez le <em>Guide de la Clé Décisionnelle</em> de Nature-Action Québec pour tous les détails méthodologiques.
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-restart" onclick="restart()">🔄 Évaluer une autre colonie</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// State
+const state = {
+  species: null,
+  speciesScore: 0,
+  answers: {},
+  nuisanceScore: 0,
+  feasibilityScore: 0
+};
+
+const thresholds = {
+  renouee: 74,
+  phragmite: 69,
+  berce: 64,
+  nerprun: 61
+};
+
+const speciesNames = {
+  renouee: 'Renouée du Japon',
+  phragmite: 'Phragmite commun',
+  berce: 'Berce du Caucase',
+  nerprun: 'Nerpruns'
+};
+
+function selectSpecies(key, score, el) {
+  document.querySelectorAll('.species-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.species = key;
+  state.speciesScore = score;
+  document.getElementById('nextBtn1').disabled = false;
+}
+
+function selectOption(qKey, pts, el) {
+  // Deselect siblings
+  const name = el.querySelector('input').name;
+  document.querySelectorAll(`input[name="${name}"]`).forEach(inp => {
+    inp.closest('.option-label').classList.remove('selected');
+  });
+  el.classList.add('selected');
+  state.answers[qKey] = pts;
+  updateNextBtns();
+}
+
+function updateNextBtns() {
+  // Step 2
+  const required2 = ['q1','q2','q3','q4','q5a','q5b','q5c'];
+  const allDone2 = required2.every(k => state.answers[k] !== undefined);
+  const nb2 = document.getElementById('nextBtn2');
+  if (nb2) nb2.disabled = !allDone2;
+
+  // Step 3
+  const required3 = ['q7','q8','q9'];
+  const allDone3 = required3.every(k => state.answers[k] !== undefined);
+  const nb3 = document.getElementById('nextBtn3');
+  if (nb3) nb3.disabled = !allDone3;
+}
+
+function goToStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step' + n).classList.add('active');
+  updateProgress(n);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress(step) {
+  const pct = Math.round(((step - 1) / 4) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  const labels = ['', 'Étape 1 de 3 — Espèce', 'Étape 2 de 3 — Nuisance', 'Étape 3 de 3 — Faisabilité', 'Résultat'];
+  document.getElementById('progressLabel').textContent = labels[step] || 'Résultat';
+}
+
+function evaluateNuisance() {
+  const nuisance = (state.answers.q1 || 0) + (state.answers.q2 || 0) +
+    (state.answers.q3 || 0) + (state.answers.q4 || 0) +
+    (state.answers.q5a || 0) + (state.answers.q5b || 0) + (state.answers.q5c || 0);
+
+  state.nuisanceScore = nuisance;
+  const totalPart12 = state.speciesScore + nuisance;
+  const threshold = thresholds[state.species] || 65;
+
+  const forceNext = document.getElementById('chk_statut').checked || document.getElementById('chk_sante').checked;
+
+  if (totalPart12 >= threshold || forceNext) {
+    goToStep(3);
+  } else {
+    // Show skip result
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('stepSkip').classList.add('active');
+    document.getElementById('skipScoreSummary').innerHTML = buildScoreSummary(totalPart12, threshold, null, true);
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('progressPct').textContent = '100%';
+    document.getElementById('progressLabel').textContent = 'Résultat';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function showResult() {
+  const feasibility = (state.answers.q7 || 0) + (state.answers.q8 || 0) + (state.answers.q9 || 0);
+  state.feasibilityScore = feasibility;
+
+  const nuisanceTotal = state.speciesScore + state.nuisanceScore;
+  const threshold = thresholds[state.species] || 65;
+
+  // Determine zone
+  // Nuisance: high if >= threshold (already passed), feasibility: hard if score >= 20 (15+12+5 max 35, so high = hard intervention)
+  const feasMax = 35;
+  const isHardFeasibility = feasibility >= 22; // above ~60% of max → difficult
+
+  let zone, html;
+
+  if (!isHardFeasibility) {
+    zone = 'zp1';
+    html = `
+      <div class="result-zone-tag">🔴 Zone de Priorité 1 (ZP1)</div>
+      <h3>Intervention prioritaire — Ratio coûts/bénéfices ÉLEVÉ</h3>
+      <p>Cette colonie est <strong>très menaçante</strong> et les conditions d'intervention sont <strong>réalistes et favorables</strong>. Il est fortement recommandé d'agir rapidement pour maximiser les chances de succès.</p>
+      <p><strong>Approches d'intervention recommandées :</strong></p>
+      <ul>
+        <li><strong>Arrachage manuel / mécanique</strong> — approprié pour les jeunes colonies ou les zones accessibles</li>
+        <li><strong>Coupe répétée</strong> — affaiblissement progressif sur plusieurs saisons</li>
+        <li><strong>Bâchage occlusif</strong> — efficace pour les renouées et phragmites, minimum 3 ans</li>
+        <li><strong>Revégétalisation compétitive</strong> après traitement initial</li>
+        <li>Intervention en <strong>priorité absolue</strong> sur le site</li>
+      </ul>`;
+  } else {
+    zone = 'zp2';
+    html = `
+      <div class="result-zone-tag">🟠 Zone de Priorité 2 (ZP2)</div>
+      <h3>Intervention prioritaire — Ratio coûts/bénéfices MODÉRÉ</h3>
+      <p>Cette colonie est <strong>très menaçante</strong>, mais les conditions d'intervention sont <strong>complexes ou coûteuses</strong>. Une planification rigoureuse est nécessaire avant d'intervenir.</p>
+      <p><strong>Recommandations :</strong></p>
+      <ul>
+        <li>Réaliser une <strong>étude de faisabilité détaillée</strong> avec des experts avant toute intervention</li>
+        <li>Envisager des <strong>interventions par étapes</strong> pour réduire les coûts et risques</li>
+        <li>Identifier les <strong>contraintes légales</strong> (milieux humides, propriété, etc.) au préalable</li>
+        <li>Prévoir une <strong>logistique de gestion des résidus</strong> conforme</li>
+        <li>Mettre en place un <strong>programme de suivi rigoureux</strong></li>
+      </ul>`;
+  }
+
+  document.getElementById('resultCard').innerHTML = `<div class="result-card result-${zone}">${html}</div>`;
+  document.getElementById('finalScoreSummary').innerHTML = buildScoreSummary(nuisanceTotal, threshold, feasibility, false);
+
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('stepResult').classList.add('active');
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressPct').textContent = '100%';
+  document.getElementById('progressLabel').textContent = 'Résultat';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function buildScoreSummary(nuisanceTotal, threshold, feasibility, skipMode) {
+  const speciesName = speciesNames[state.species] || state.species;
+  let html = `
+    <div class="score-item"><div class="val">${state.speciesScore}</div><div class="lbl">Score espèce</div></div>
+    <div class="score-item"><div class="val">${state.nuisanceScore}</div><div class="lbl">Score nuisance</div></div>
+    <div class="score-item"><div class="val">${nuisanceTotal}</div><div class="lbl">Total Parties 1+2</div></div>
+    <div class="score-item"><div class="val">${threshold}</div><div class="lbl">Seuil ${speciesName}</div></div>`;
+  if (!skipMode && feasibility !== null) {
+    html += `<div class="score-item"><div class="val">${feasibility}</div><div class="lbl">Score faisabilité</div></div>`;
+  }
+  return html;
+}
+
+function restart() {
+  // Reset state
+  state.species = null;
+  state.speciesScore = 0;
+  state.answers = {};
+  state.nuisanceScore = 0;
+  state.feasibilityScore = 0;
+
+  // Reset UI
+  document.querySelectorAll('.option-label').forEach(l => l.classList.remove('selected'));
+  document.querySelectorAll('.species-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('chk_statut').checked = false;
+  document.getElementById('chk_sante').checked = false;
+  document.getElementById('nextBtn1').disabled = true;
+  document.getElementById('nextBtn2').disabled = true;
+  document.getElementById('nextBtn3').disabled = true;
+
+  goToStep(1);
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('progressPct').textContent = '0%';
+  document.getElementById('progressLabel').textContent = 'Étape 1 de 3';
+}
+
+// Initialize
+updateProgress(1);
+</script>
+</body>
+</html>
